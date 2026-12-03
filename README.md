@@ -18,14 +18,12 @@ Aplikasi statis (HTML + JavaScript). **Semua data disimpan di repositori GitHub 
 
 ## Wishlist (link Shopee yang diincar)
 
-Tab **Wishlist** menyimpan link produk yang belum mau di-checkout.
+Tab **Wishlist** menyimpan link produk yang belum mau di-checkout. Yang disimpan hanya **link, screenshot, dan nama barang** (tanpa harga, status stok, atau catatan).
 
-- **Admin:** tekan **Simpan Link**, tempel link Shopee (`shopee.co.id`, `shp.ee`, atau `shope.ee`). Gambar, nama, harga, dan status stok diambil otomatis lewat `api/preview.js`. Anda bisa mengubah semuanya sebelum menyimpan.
-- **Status stok:** *Ready*, *Stok habis*, atau *Stok belum dicek*. Tombol **Cek stok** (per barang) dan **Cek stok semua** memeriksa ulang ke Shopee. Barang yang habis diberi tanda merah dan tombol **Hapus** disorot; **Hapus yang habis** membuang semuanya sekaligus.
-- **Ringkasan dana:** di atas daftar tampil total barang yang *Ready* dibanding sisa saldo (cukup atau kurang berapa).
+- **Admin:** tekan **Simpan Link**, tempel link Shopee (boleh seluruh teks "Bagikan", linknya diambil otomatis), lalu pilih **screenshot halaman produk**. Nama barang terbaca otomatis (OCR) dan bisa diubah sebelum menyimpan.
+- **Membuka link:** link, nama, gambar, dan tombol **Buka di Shopee** bisa diketuk. Di Android link dibuka di aplikasi Shopee bila terpasang (jika tidak, di browser).
+- **Menghapus:** tombol **Hapus** pada tiap barang (gambarnya di `assets/wish-xxxxxxxx.jpg` ikut terhapus).
 - **Pengunjung** hanya bisa melihat dan membuka link.
-- **Jika Shopee memblokir pengambilan otomatis** (sering terjadi untuk permintaan dari server), status tidak ditebak: tampil *belum dicek*. Isi nama dan status lewat **Edit**, dan pilih gambar sendiri lewat **Pilih gambar sendiri** (disimpan di `assets/wish-xxxxxxxx.jpg`).
-- Pratinjau otomatis hanya jalan di Vercel (jalur A). Di GitHub Pages, isi manual.
 
 ## Pemasangan (sekali saja)
 
@@ -68,7 +66,6 @@ Jika sebelumnya Anda mencatat di browser lama (penyimpanan lokal), saat masuk ad
 ```
 index.html              tampilan + logika aplikasi
 api/github.js           fungsi server Vercel: cek password, teruskan ke GitHub
-api/preview.js          fungsi server Vercel: gambar, harga, stok dari link Shopee (admin saja)
 js/github-store.js      baca/tulis data & foto lewat fungsi server
 js/receipt-parser.js    mengubah hasil OCR menjadi nama produk, total, jenis
 data/transactions.json  data transaksi

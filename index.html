@@ -146,18 +146,10 @@
 
         <!-- PANEL WISHLIST: LINK SHOPEE YANG DIINCAR, BELUM CHECKOUT -->
         <div id="wishPanel" class="hidden">
-            <div id="wishSummary" class="hidden mb-4 rounded-2xl p-4 text-sm leading-relaxed border"></div>
-
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-slate-700 text-base">Barang Incaran</h3>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="recheckAllWishes()" id="wishRecheckAllBtn" class="wish-admin hidden text-xs font-semibold text-slate-600 border border-slate-200 hover:border-shopee-orange hover:text-shopee-orange px-3 py-2 rounded-xl transition cursor-pointer items-center gap-1.5">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cek stok semua
-                        </button>
-                        <button type="button" onclick="removeSoldOutWishes()" id="wishClearSoldBtn" class="wish-admin hidden text-xs font-semibold text-rose-600 border border-rose-200 hover:bg-rose-50 px-3 py-2 rounded-xl transition cursor-pointer items-center gap-1.5">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="wishClearLabel">Hapus yang habis</span>
-                        </button>
                         <button type="button" onclick="openWishModal()" class="wish-admin hidden bg-shopee-orange hover:bg-shopee-dark text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-orange-500/20 items-center gap-1.5 transition active:scale-95 cursor-pointer">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Simpan Link
                         </button>
@@ -293,21 +285,27 @@
                 <input type="hidden" id="wishEditingId" value="">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Link Shopee</label>
-                    <div class="flex gap-2">
-                        <input type="url" id="wishUrl" required placeholder="https://shopee.co.id/... atau https://shp.ee/..." onpaste="setTimeout(fetchWishPreview, 60)" onchange="fetchWishPreview()" class="min-w-0 flex-1 bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
-                        <button type="button" id="wishFetchBtn" onclick="fetchWishPreview(true)" class="flex-shrink-0 bg-orange-50 text-shopee-orange font-semibold text-sm px-4 rounded-2xl hover:bg-orange-100 transition cursor-pointer">Cek</button>
-                    </div>
+                    <input type="text" id="wishUrl" required inputmode="url" autocomplete="off" placeholder="Tempel link (https://shp.ee/...)" class="w-full bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
+                    <p class="text-xs text-slate-400 mt-1.5">Boleh tempel seluruh teks &ldquo;Bagikan&rdquo; dari Shopee, linknya diambil otomatis.</p>
                 </div>
 
                 <div class="rounded-2xl border border-orange-100 bg-orange-50 p-4">
-                    <div class="flex items-start gap-3">
-                        <img id="wishImgPreview" src="" alt="Pratinjau produk" referrerpolicy="no-referrer" class="w-20 h-20 rounded-xl object-cover bg-white border border-orange-100 flex-shrink-0">
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-700"><i data-lucide="scan-line" class="w-4 h-4 text-shopee-orange"></i> Screenshot Produk</div>
+                    <input type="file" id="wishImgInput" accept="image/*" class="hidden" onchange="handleWishImage(event)">
+                    <div id="wishImgEmpty" class="mt-3">
+                        <button type="button" onclick="document.getElementById('wishImgInput').click()" class="w-full bg-white border-2 border-dashed border-orange-300 text-shopee-orange font-semibold text-sm py-4 rounded-2xl hover:bg-orange-50 transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Pilih screenshot
+                        </button>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Screenshot halaman produk di Shopee. Nama barang terbaca otomatis.</p>
+                    </div>
+                    <div id="wishImgWrap" class="hidden mt-3 flex items-start gap-3">
+                        <img id="wishImgPreview" src="" alt="Pratinjau" class="w-20 h-20 rounded-xl object-cover object-top bg-white border border-orange-100 flex-shrink-0">
                         <div class="min-w-0 flex-1">
-                            <p id="wishFetchStatus" class="text-xs text-slate-700 leading-relaxed">Tempel link, lalu gambar, harga, dan status stok diambil otomatis.</p>
-                            <input type="file" id="wishImgInput" accept="image/*" class="hidden" onchange="handleWishImage(event)">
+                            <p id="wishImgStatus" class="text-xs text-slate-700 leading-relaxed"></p>
+                            <div id="wishProgress" class="hidden mt-2 h-1.5 bg-orange-100 rounded-full overflow-hidden"><div id="wishProgressBar" class="h-full bg-shopee-orange transition-all" style="width:0%"></div></div>
                             <div class="mt-2 flex gap-3 text-xs font-semibold">
-                                <button type="button" onclick="document.getElementById('wishImgInput').click()" class="text-shopee-orange cursor-pointer">Pilih gambar sendiri</button>
-                                <button type="button" id="wishImgClear" onclick="clearWishImage()" class="hidden text-slate-500 cursor-pointer">Hapus gambar</button>
+                                <button type="button" onclick="document.getElementById('wishImgInput').click()" class="text-shopee-orange cursor-pointer">Ganti gambar</button>
+                                <button type="button" onclick="clearWishImage()" class="text-slate-500 cursor-pointer">Hapus</button>
                             </div>
                         </div>
                     </div>
@@ -315,25 +313,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Nama Barang</label>
-                    <input type="text" id="wishTitle" required oninput="wishDirty.title=true" placeholder="Terisi otomatis, bisa diubah" class="w-full bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Harga (Rp)</label>
-                        <input type="number" id="wishPrice" min="0" inputmode="numeric" oninput="wishDirty.price=true" placeholder="Opsional" class="w-full bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Status Stok</label>
-                        <select id="wishStatus" onchange="wishDirty.status=true" class="w-full bg-slate-50 px-3 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
-                            <option value="unknown">Belum diketahui</option>
-                            <option value="ready">Ready</option>
-                            <option value="habis">Habis</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
-                    <textarea id="wishNote" rows="2" placeholder="Warna, ukuran, menunggu gajian..." class="w-full bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange"></textarea>
+                    <input type="text" id="wishTitle" required oninput="wishDirty.title=true;this.classList.remove('autofilled')" placeholder="Terisi dari screenshot, bisa diubah" class="w-full bg-slate-50 px-4 py-3 rounded-2xl text-sm border border-slate-200 focus:outline-none focus:border-shopee-orange">
                 </div>
                 <div class="pt-2">
                     <button id="wishSubmitBtn" type="submit" class="w-full bg-shopee-orange hover:bg-shopee-dark text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition cursor-pointer">Simpan ke Wishlist</button>
@@ -399,17 +379,13 @@
         let ocrRunning = false;
         let formDirty = { type: false, title: false, amount: false, note: false };
         const photoCache = {};            // id -> blob URL (agar foto langsung tampil di perangkat admin)
-        const PREVIEW_ENDPOINT = '/api/preview';   // fungsi server Vercel (api/preview.js)
         let wishlist = [];
         let activeTab = 'trx';
-        let wishDraft = null;             // hasil pratinjau terakhir dari server
-        let wishPendingImage = null;      // { blob, previewUrl } gambar pilihan sendiri
-        let wishFetchSeq = 0;
-        let wishLastUrl = '';
-        let wishDirty = { title: false, price: false, status: false };
-        let wishBusy = false;
-        let wishImageCleared = false;     // admin menekan "Hapus gambar" saat edit
-        const wishPhotoCache = {};         // id -> blob URL
+        let wishPendingImage = null;      // { blob, previewUrl } screenshot yang akan diunggah
+        let wishScanSeq = 0;
+        let wishOcrRunning = false;
+        let wishImageCleared = false;     // admin menghapus gambar saat edit
+        let wishDirty = { title: false };
 
         /* ---------- Konfigurasi (localStorage, aman bila diblokir) ---------- */
         function loadConfig() {
@@ -1122,13 +1098,11 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         }
 
-        /* ================= WISHLIST: link Shopee yang diincar ================= */
-        const WISH_BADGE = {
-            ready:   ['bg-emerald-50 text-emerald-700 border-emerald-200', 'Ready'],
-            habis:   ['bg-rose-50 text-rose-700 border-rose-200', 'Stok habis'],
-            unknown: ['bg-slate-100 text-slate-500 border-slate-200', 'Stok belum dicek']
-        };
+        /* ================= WISHLIST: link Shopee yang diincar =================
+         * Alur: tempel link + screenshot halaman produk -> nama barang dibaca (OCR) -> simpan.
+         * Hanya link, screenshot, dan nama barang yang disimpan. */
         const $ = id => document.getElementById(id);
+        const wishPhotoCache = {};         // id -> blob URL (agar gambar langsung tampil di perangkat admin)
 
         function setWishlist(list) {
             wishlist = (Array.isArray(list) ? list : []).map(w => ({ ...w }))
@@ -1145,38 +1119,35 @@
             if (tab === 'wish') renderWishlist();
         }
 
+        // Ambil link pertama dari teks (mendukung teks "Bagikan" Shopee yang memuat kalimat + link).
+        function extractUrl(text) {
+            const m = String(text || '').match(/https?:\/\/[^\s<>"']+/i);
+            return m ? m[0].replace(/[.,;)\]]+$/, '') : '';
+        }
         const safeHref = u => /^https?:\/\//i.test(u || '') ? u : '#';
+        // Di Android, link dibuka langsung di aplikasi Shopee (bila terpasang); jika tidak, jatuh ke browser.
+        function openHref(u) {
+            const href = safeHref(u);
+            if (href === '#' || !/Android/i.test(navigator.userAgent || '')) return href;
+            try {
+                const x = new URL(href);
+                return `intent://${x.host}${x.pathname}${x.search}#Intent;scheme=https;package=com.shopee.id;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+            } catch (_) { return href; }
+        }
+        function shortLink(u) {
+            try { const x = new URL(u); return (x.host + x.pathname).replace(/\/$/, '').slice(0, 38); } catch (_) { return ''; }
+        }
         function wishImageSrc(w) {
             if (wishPhotoCache[w.id]) return wishPhotoCache[w.id];
             const img = w.image || '';
-            if (/^https:\/\//i.test(img)) return img;
             if (/^assets\//.test(img)) return img + (w.image_rev ? '?v=' + w.image_rev : '');
-            return PLACEHOLDER;
+            return '';
         }
         const wishLocalImage = w => /^assets\//.test(w.image || '');
 
         function renderWishlist() {
             $('wishBadge').innerText = wishlist.length;
             const list = $('wishList');
-            const soldCount = wishlist.filter(w => w.status === 'habis').length;
-            const clearBtn = $('wishClearSoldBtn');
-            $('wishClearLabel').textContent = soldCount ? `Hapus yang habis (${soldCount})` : 'Hapus yang habis';
-            clearBtn.disabled = soldCount === 0;
-            clearBtn.classList.toggle('opacity-40', soldCount === 0);
-
-            // Ringkasan: apakah saldo cukup untuk semua barang yang ready?
-            const sum = $('wishSummary');
-            const readyItems = wishlist.filter(w => w.status === 'ready' && Number(w.price) > 0);
-            if (readyItems.length) {
-                const total = readyItems.reduce((n, w) => n + Number(w.price), 0);
-                const balance = transactions.reduce((n, t) => n + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
-                const enough = balance >= total;
-                sum.className = 'mb-4 rounded-2xl p-4 text-sm leading-relaxed border ' + (enough ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800');
-                sum.innerHTML = `Total ${readyItems.length} barang ready: <b>${formatRupiah(total)}</b> &bull; Sisa saldo: <b>${formatRupiah(balance)}</b><br>` +
-                    (enough ? '✅ Dana sudah cukup untuk semuanya.' : `⏳ Dana masih kurang <b>${formatRupiah(total - balance)}</b>.`);
-            } else {
-                sum.classList.add('hidden');
-            }
 
             if (!wishlist.length) {
                 list.innerHTML = `
@@ -1190,62 +1161,62 @@
             }
             list.innerHTML = wishlist.map(w => {
                 const id = escapeHtml(w.id);
-                const st = WISH_BADGE[w.status] ? w.status : 'unknown';
-                const [badgeCls, badgeText] = WISH_BADGE[st];
-                const sold = st === 'habis';
-                const checked = w.checked_at ? `Dicek ${formatDate(w.checked_at)}${w.status_source === 'manual' ? ' (manual)' : ''}` : '';
+                const href = escapeHtml(openHref(w.url));
+                const src = wishImageSrc(w);
                 const btn = 'text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer inline-flex items-center gap-1.5';
                 return `
-                    <div class="p-3 rounded-2xl border ${sold ? 'bg-rose-50/40 border-rose-100' : 'bg-slate-50 border-slate-100'}">
+                    <div class="p-3 rounded-2xl border bg-slate-50 border-slate-100">
                         <div class="flex gap-3">
-                            <a href="${escapeHtml(safeHref(w.url))}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0" aria-label="Buka di Shopee">
-                                <img src="${escapeHtml(wishImageSrc(w))}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=PLACEHOLDER" alt="${escapeHtml(w.title)}" loading="lazy" class="w-20 h-20 rounded-xl object-cover bg-white border border-slate-100 ${sold ? 'grayscale opacity-70' : ''}">
+                            <a href="${href}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-white border border-slate-100 flex items-center justify-center" aria-label="Buka di Shopee">
+                                ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(w.title)}" loading="lazy" onerror="this.remove()" class="w-full h-full object-cover object-top">` : '<i data-lucide="shopping-bag" class="w-7 h-7 text-slate-300"></i>'}
                             </a>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-start justify-between gap-2">
-                                    <h4 class="font-bold text-slate-800 text-sm leading-snug line-clamp-2 break-words">${escapeHtml(w.title)}</h4>
-                                    <span class="flex-shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${badgeText}</span>
-                                </div>
-                                ${Number(w.price) > 0 ? `<p class="font-extrabold text-sm mt-1 ${sold ? 'text-slate-400 line-through' : 'text-shopee-orange'}">${formatRupiah(w.price)}</p>` : ''}
-                                ${w.note ? `<p class="text-xs text-slate-500 mt-1 whitespace-pre-wrap break-words">${escapeHtml(w.note)}</p>` : ''}
-                                <p class="text-[11px] text-slate-400 mt-1">Disimpan ${formatDate(w.added)}${checked ? ' • ' + checked : ''}</p>
+                                <a href="${href}" target="_blank" rel="noopener noreferrer" class="block font-bold text-slate-800 text-sm leading-snug line-clamp-2 break-words">${escapeHtml(w.title)}</a>
+                                <a href="${href}" target="_blank" rel="noopener noreferrer" class="block text-xs text-blue-600 mt-1 truncate">${escapeHtml(shortLink(w.url) || w.url)}</a>
+                                <p class="text-[11px] text-slate-400 mt-1">Disimpan ${formatDate(w.added)}</p>
                             </div>
                         </div>
-                        ${sold && isAdmin ? '<p class="text-xs text-rose-600 mt-2.5">Stok sudah habis. Hapus saja dari daftar bila tidak diperlukan lagi.</p>' : ''}
                         <div class="flex flex-wrap gap-2 mt-3">
-                            <a href="${escapeHtml(safeHref(w.url))}" target="_blank" rel="noopener noreferrer" class="${btn} bg-shopee-orange text-white"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka di Shopee</a>
+                            <a href="${href}" target="_blank" rel="noopener noreferrer" class="${btn} bg-shopee-orange text-white"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka di Shopee</a>
                             ${isAdmin ? `
-                                <button type="button" onclick="recheckWishes(['${id}'])" class="${btn} bg-white border border-slate-200 text-slate-600 hover:border-shopee-orange hover:text-shopee-orange"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cek stok</button>
                                 <button type="button" onclick="openWishModal('${id}')" class="${btn} bg-white border border-slate-200 text-slate-600 hover:text-blue-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit</button>
-                                <button type="button" onclick="deleteWish('${id}')" class="${btn} ${sold ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-rose-600'}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus</button>` : ''}
+                                <button type="button" onclick="deleteWish('${id}')" class="${btn} bg-white border border-slate-200 text-slate-600 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus</button>` : ''}
                         </div>
                     </div>`;
             }).join('');
             lucide.createIcons();
         }
 
-        /* ---------- Modal simpan / edit link ---------- */
-        function setWishFetchStatus(text, kind) {
-            const el = $('wishFetchStatus');
-            el.textContent = text;
-            el.className = 'text-xs leading-relaxed ' + (kind === 'err' ? 'text-rose-600' : 'text-slate-700');
+        /* ---------- Modal simpan / edit ---------- */
+        function setWishImgStatus(text, progress) {
+            $('wishImgStatus').textContent = text;
+            $('wishProgress').classList.toggle('hidden', progress == null);
+            if (progress != null) $('wishProgressBar').style.width = Math.round(progress * 100) + '%';
         }
         function showWishImage(src) {
-            $('wishImgPreview').src = src || PLACEHOLDER;
-            $('wishImgClear').classList.toggle('hidden', !src);
+            const has = !!src;
+            if (has) $('wishImgPreview').src = src;
+            $('wishImgEmpty').classList.toggle('hidden', has);
+            $('wishImgWrap').classList.toggle('hidden', !has);
+        }
+        function updateWishSubmit() {
+            const btn = $('wishSubmitBtn');
+            btn.disabled = wishOcrRunning;
+            btn.innerText = wishOcrRunning ? 'Membaca gambar...' : 'Simpan ke Wishlist';
         }
         function resetWishForm() {
+            wishScanSeq++;
             $('wishForm').reset();
             $('wishEditingId').value = '';
             if (wishPendingImage) URL.revokeObjectURL(wishPendingImage.previewUrl);
             wishPendingImage = null;
-            wishDraft = null;
-            wishLastUrl = '';
+            wishOcrRunning = false;
             wishImageCleared = false;
-            wishFetchSeq++;
-            wishDirty = { title: false, price: false, status: false };
+            wishDirty = { title: false };
+            $('wishTitle').classList.remove('autofilled');
             showWishImage('');
-            setWishFetchStatus('Tempel link, lalu gambar, harga, dan status stok diambil otomatis.');
+            setWishImgStatus('', null);
+            updateWishSubmit();
         }
         function openWishModal(id) {
             if (!isAdmin) return;
@@ -1255,13 +1226,10 @@
                 $('wishEditingId').value = w.id;
                 $('wishUrl').value = w.url || '';
                 $('wishTitle').value = w.title || '';
-                $('wishPrice').value = w.price || '';
-                $('wishStatus').value = WISH_BADGE[w.status] ? w.status : 'unknown';
-                $('wishNote').value = w.note || '';
-                wishLastUrl = w.url || '';
-                wishDirty = { title: true, price: true, status: true };
-                showWishImage(w.image ? wishImageSrc(w) : '');
-                setWishFetchStatus('Ubah data bila perlu. Tekan "Cek" untuk memeriksa ulang stok dari Shopee.');
+                wishDirty = { title: true };
+                const src = wishImageSrc(w);
+                showWishImage(src);
+                if (src) setWishImgStatus('Pilih "Ganti gambar" untuk membaca ulang nama barang.', null);
             }
             $('wishModalTitle').innerText = w ? 'Edit Barang Incaran' : 'Simpan Link Incaran';
             $('wishModal').classList.remove('hidden');
@@ -1272,104 +1240,92 @@
             resetWishForm();
         }
 
-        async function requestPreview(url) {
-            const res = await fetch(`${PREVIEW_ENDPOINT}?url=${encodeURIComponent(url)}`, {
-                cache: 'no-store',
-                headers: { 'x-admin-password': cfg.password }
-            });
-            if (res.status === 404) {
-                const e = new Error('Pratinjau otomatis hanya aktif saat dibuka lewat Vercel.');
-                e.status = 404;
-                throw e;
-            }
-            let json = {};
-            try { json = await res.json(); } catch (_) { /* bukan JSON */ }
-            if (!res.ok) {
-                const e = new Error(json.message || `Gagal memeriksa link (${res.status}).`);
-                e.status = res.status;
-                throw e;
-            }
-            return json;
-        }
-
-        async function fetchWishPreview(force) {
-            const url = $('wishUrl').value.trim();
-            if (!url) return;
-            if (!/^https?:\/\//i.test(url)) return setWishFetchStatus('Link harus diawali https://', 'err');
-            if (!force && url === wishLastUrl) return;
-            wishLastUrl = url;
-            const seq = ++wishFetchSeq;
-            const btn = $('wishFetchBtn');
-            btn.disabled = true;
-            btn.innerText = '...';
-            setWishFetchStatus('Mengambil gambar, harga, dan status stok...');
-            try {
-                const r = await requestPreview(url);
-                if (seq !== wishFetchSeq) return;
-                wishDraft = r;
-                if (r.image && !wishPendingImage) showWishImage(r.image);
-                if (r.title && !wishDirty.title) $('wishTitle').value = r.title;
-                if (r.price && !wishDirty.price) $('wishPrice').value = r.price;
-                if (r.status !== 'unknown' && !wishDirty.status) $('wishStatus').value = r.status;
-                if (r.source === 'none') {
-                    setWishFetchStatus((r.reason || 'Data produk tidak terbaca.') + ' Isi nama dan status stok secara manual.' + (r.debug ? ' [' + r.debug + ']' : ''), 'err');
-                } else {
-                    const stok = { ready: 'Ready', habis: 'Stok habis', unknown: 'Stok tidak terbaca (atur manual)' }[r.status];
-                    setWishFetchStatus('Terbaca: ' + (r.title || 'produk') + ' • ' + stok + '. Periksa kembali sebelum menyimpan.' + (r.status === 'unknown' && r.debug ? ' [' + r.debug + ']' : ''));
-                }
-            } catch (e) {
-                if (seq !== wishFetchSeq) return;
-                wishLastUrl = '';
-                setWishFetchStatus((e.message || 'Gagal memeriksa link.') + ' Anda tetap bisa mengisi manual.', 'err');
-            } finally {
-                if (seq === wishFetchSeq) { btn.disabled = false; btn.innerText = 'Cek'; }
-            }
-        }
-
         async function handleWishImage(event) {
             const file = event.target.files && event.target.files[0];
             event.target.value = '';
             if (!file) return;
-            if (!/^image\//.test(file.type)) return showToast('File harus berupa gambar.');
+            if (!/^image\//.test(file.type)) return showToast('File harus berupa gambar (JPG, PNG, atau WebP).');
+            const mySeq = ++wishScanSeq;
+            wishOcrRunning = true;
+            wishImageCleared = false;
+            updateWishSubmit();
             try {
+                setWishImgStatus('Menyiapkan gambar...', null);
+                showWishImage($('wishImgPreview').src || 'data:,');
+                $('wishImgWrap').classList.remove('hidden');
+                $('wishImgEmpty').classList.add('hidden');
                 const img = await decodeImage(file);
                 const w = img.width || img.naturalWidth;
                 const blob = await canvasToBlob(drawScaled(img, Math.min(w, 800)), 0.8);
+                if (mySeq !== wishScanSeq) return;
                 if (wishPendingImage) URL.revokeObjectURL(wishPendingImage.previewUrl);
                 wishPendingImage = { blob, previewUrl: URL.createObjectURL(blob) };
                 showWishImage(wishPendingImage.previewUrl);
+
+                setWishImgStatus('Membaca nama barang... 0%', 0);
+                try {
+                    const ocrW = w < 900 ? 1200 : Math.min(w, 2200);
+                    const ocr = await runOcr(drawScaled(img, ocrW), p => {
+                        if (mySeq === wishScanSeq) setWishImgStatus(`Membaca nama barang... ${Math.round(p * 100)}%`, p);
+                    });
+                    if (mySeq !== wishScanSeq) return;
+                    applyWishOcr(ReceiptParser.parseProduct(ocr));
+                } catch (ocrError) {
+                    console.error('OCR gagal:', ocrError);
+                    if (mySeq === wishScanSeq) setWishImgStatus('Gambar siap disimpan, tetapi teks tidak terbaca (' + (ocrError.message || 'OCR gagal') + '). Isi nama secara manual.', null);
+                }
             } catch (e) {
-                showToast(e.message || 'Gambar tidak dapat diproses.');
+                console.error(e);
+                if (mySeq === wishScanSeq) {
+                    showWishImage('');
+                    setWishImgStatus('', null);
+                    showToast(e.message || 'Gambar tidak dapat diproses.');
+                }
+            } finally {
+                if (mySeq === wishScanSeq) {
+                    wishOcrRunning = false;
+                    $('wishProgress').classList.add('hidden');
+                    updateWishSubmit();
+                }
             }
         }
-        function clearWishImage() {
-            if (wishPendingImage) URL.revokeObjectURL(wishPendingImage.previewUrl);
-            wishPendingImage = null;
-            if (wishDraft) wishDraft.image = '';
-            wishImageCleared = true;
-            showWishImage('');
+
+        function applyWishOcr(r) {
+            if (!r.title) return setWishImgStatus('Nama barang tidak terbaca dari gambar ini. Isi secara manual.', null);
+            if (wishDirty.title) return setWishImgStatus('Gambar dibaca, nama yang sudah Anda ketik tidak diubah.', null);
+            $('wishTitle').value = r.title;
+            $('wishTitle').classList.add('autofilled');
+            setWishImgStatus('Terbaca: ' + r.title + '. Periksa kembali sebelum menyimpan.', null);
         }
 
-        /* ---------- Simpan / cek ulang / hapus (ke GitHub) ---------- */
+        function clearWishImage() {
+            wishScanSeq++;
+            if (wishPendingImage) URL.revokeObjectURL(wishPendingImage.previewUrl);
+            wishPendingImage = null;
+            wishOcrRunning = false;
+            wishImageCleared = true;
+            showWishImage('');
+            setWishImgStatus('', null);
+            updateWishSubmit();
+        }
+
+        /* ---------- Simpan / ubah status / hapus (ke GitHub) ---------- */
         async function handleWishSubmit(event) {
             event.preventDefault();
             if (!isAdmin || !store) return showToast('Akses ditolak. Masuk sebagai Admin terlebih dahulu.');
+            if (wishOcrRunning) return;
             const btn = $('wishSubmitBtn');
             btn.disabled = true;
             btn.innerText = 'Menyimpan ke GitHub...';
             try {
-                const url = $('wishUrl').value.trim();
+                const url = extractUrl($('wishUrl').value);
                 const title = $('wishTitle').value.trim();
-                const priceNum = Math.round(Number($('wishPrice').value));
-                const price = Number.isFinite(priceNum) && priceNum > 0 ? priceNum : null;
-                const note = $('wishNote').value.trim();
-                const status = $('wishStatus').value;
                 const editingId = $('wishEditingId').value;
-                if (!/^https?:\/\//i.test(url)) throw new Error('Link harus diawali https://');
+                if (!url) throw new Error('Link Shopee tidak ditemukan. Tempel link yang diawali https://');
                 if (!title) throw new Error('Nama barang harus diisi.');
                 const pending = wishPendingImage;
-                const draft = wishDraft;
                 const cleared = wishImageCleared && !pending;
+                const oldItem = editingId ? wishlist.find(x => x.id === editingId) : null;
 
                 const { data, result } = await store.updateData(async d => {
                     d.wishlist = Array.isArray(d.wishlist) ? d.wishlist : [];
@@ -1379,11 +1335,9 @@
                     const now = new Date().toISOString();
                     const id = old ? old.id : (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
                     const rec = {
-                        id, url, title, price, note, status,
+                        id, url, title,
                         image: old ? (old.image || '') : '',
-                        added: old ? old.added : now,
-                        checked_at: old ? (old.checked_at || null) : null,
-                        status_source: old ? (old.status_source || 'auto') : 'auto'
+                        added: old ? old.added : now
                     };
                     if (old && old.image_rev) rec.image_rev = old.image_rev;
                     if (pending) {
@@ -1394,27 +1348,15 @@
                     } else if (cleared) {
                         rec.image = '';
                         delete rec.image_rev;
-                    } else if (draft && draft.image && !wishLocalImage(rec)) {
-                        rec.image = draft.image;
-                        delete rec.image_rev;
-                    }
-                    // Status: dari Shopee bila sama dengan hasil cek, selain itu dianggap manual.
-                    const fromShopee = draft && draft.status !== 'unknown' && draft.status === status;
-                    if (!old || old.status !== status || fromShopee) {
-                        rec.status_source = fromShopee ? 'auto' : 'manual';
-                        rec.checked_at = status === 'unknown' ? null : now;
                     }
                     if (idx >= 0) d.wishlist[idx] = rec; else d.wishlist.push(rec);
                     return rec;
-                }, rec => `${editingId ? 'Ubah' : 'Tambah'} wishlist: ${title}`.slice(0, 100));
+                }, () => `${editingId ? 'Ubah' : 'Tambah'} wishlist: ${title}`.slice(0, 100));
 
-                if (cleared && editingId) {
-                    const oldItem = wishlist.find(x => x.id === editingId);
-                    if (oldItem) await deleteWishImages([oldItem]);
-                }
+                if (cleared && oldItem) await deleteWishImages([oldItem]);
                 if (pending) {
                     if (wishPhotoCache[result.id]) URL.revokeObjectURL(wishPhotoCache[result.id]);
-                    wishPhotoCache[result.id] = pending.previewUrl;
+                    wishPhotoCache[result.id] = pending.previewUrl;   // dipakai langsung, jangan di-revoke
                     wishPendingImage = null;
                 }
                 setWishlist(data.wishlist);
@@ -1425,56 +1367,9 @@
                 console.error(e);
                 alert('Gagal menyimpan.\n\nPesan: ' + (e.message || 'Tidak diketahui'));
             } finally {
-                btn.disabled = false;
-                btn.innerText = 'Simpan ke Wishlist';
+                updateWishSubmit();
             }
         }
-
-        async function recheckWishes(ids) {
-            if (!isAdmin || !store || wishBusy) return;
-            const targets = wishlist.filter(w => ids.includes(w.id) && /^https?:\/\//i.test(w.url || ''));
-            if (!targets.length) return showToast('Tidak ada link untuk dicek.');
-            wishBusy = true;
-            showToast(`Memeriksa ${targets.length} link di Shopee...`);
-            const results = {};
-            let next = 0, firstError = null;
-            const worker = async () => {
-                while (next < targets.length) {
-                    const w = targets[next++];
-                    try { results[w.id] = await requestPreview(w.url); }
-                    catch (e) { results[w.id] = null; firstError = firstError || e; }
-                }
-            };
-            try {
-                await Promise.all([worker(), worker(), worker()]);
-                let updated = 0, sold = 0, unread = 0;
-                const { data } = await store.updateData(d => {
-                    updated = 0; sold = 0; unread = 0;
-                    (d.wishlist || []).forEach(w => {
-                        if (!(w.id in results)) return;
-                        const r = results[w.id];
-                        if (!r || r.status === 'unknown') { unread++; return; }
-                        w.status = r.status;
-                        w.status_source = 'auto';
-                        w.checked_at = new Date().toISOString();
-                        if (r.price) w.price = r.price;
-                        if (r.image && !wishLocalImage(w)) w.image = r.image;
-                        updated++;
-                        if (r.status === 'habis') sold++;
-                    });
-                }, `Cek stok wishlist (${targets.length} link)`);
-                setWishlist(data.wishlist);
-                renderWishlist();
-                if (!updated && firstError) showToast(firstError.message);
-                else showToast(`${updated} diperbarui` + (sold ? `, ${sold} habis` : '') + (unread ? `, ${unread} tidak terbaca (atur manual lewat Edit)` : '') + '.');
-            } catch (e) {
-                console.error(e);
-                showToast(e.message || 'Gagal memeriksa stok.');
-            } finally {
-                wishBusy = false;
-            }
-        }
-        function recheckAllWishes() { return recheckWishes(wishlist.map(w => w.id)); }
 
         async function deleteWishImages(items) {
             for (const w of items) {
@@ -1497,26 +1392,6 @@
                 setWishlist(data.wishlist);
                 renderWishlist();
                 showToast('Dihapus dari wishlist.');
-            } catch (e) {
-                console.error(e);
-                showToast(e.message || 'Gagal menghapus.');
-            }
-        }
-
-        async function removeSoldOutWishes() {
-            if (!isAdmin || !store) return;
-            const sold = wishlist.filter(w => w.status === 'habis');
-            if (!sold.length) return showToast('Tidak ada barang yang stoknya habis.');
-            if (!confirm(`Hapus ${sold.length} barang yang stoknya habis?\n\n- ` + sold.map(w => w.title).join('\n- '))) return;
-            try {
-                const ids = new Set(sold.map(w => w.id));
-                const { data } = await store.updateData(d => {
-                    d.wishlist = (d.wishlist || []).filter(x => !ids.has(x.id));
-                }, `Hapus ${sold.length} wishlist yang stoknya habis`);
-                await deleteWishImages(sold);
-                setWishlist(data.wishlist);
-                renderWishlist();
-                showToast(`${sold.length} barang habis dihapus.`);
             } catch (e) {
                 console.error(e);
                 showToast(e.message || 'Gagal menghapus.');
