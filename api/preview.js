@@ -215,34 +215,72 @@ async function fetchApi(ids, deadline, trace) {
     return null;
 }
 
+const MAIN_HOST = /(^|\.)shopee\.(co\.id|com)$/i;
+
+// Ikuti pengalihan link pendek (shp.ee / shope.ee) sampai tiba di shopee.co.id, TANPA mengambil halamannya.
+// Alamat tiap pengalihan dicatat karena id toko/produk ada di sana, bukan di halaman akhir (yang sering halaman login).
+async function resolveShort(start, deadline, trace) {
+    const chain = [start.toString()];
+    let url = start;
+    for (let hop = 0; hop < MAX_HOPS && !MAIN_HOST.test(url.hostname); hop++) {
+        const left = deadline - Date.now();
+        if (left < 500) break;
+        const res = await fetch(url.toString(), {
+            redirect: 'manual',
+            headers: { 'User-Agent': UA_BROWSER, 'Accept': 'text/html', 'Accept-Language': 'id-ID,id;q=0.9' },
+            signal: AbortSignal.timeout(Math.min(3500, left))
+        });
+        const loc = res.headers.get('location');
+        trace.push(`link pendek ${res.status}`);
+        if (!(res.status >= 300 && res.status < 400 && loc)) break;
+        const next = parseShopeeUrl(new URL(loc, url).toString());
+        if (!next) throw new Error('dialihkan ke luar Shopee');
+        chain.push(next.toString());
+        url = next;
+    }
+    return { url, chain };
+}
+
 async function inspect(rawUrl) {
     const start = parseShopeeUrl(rawUrl);
     if (!start) return { error: 'Link harus dari Shopee (shopee.co.id, shp.ee, atau shope.ee).', code: 400 };
     const deadline = Date.now() + BUDGET_MS;
     const trace = [];
 
-    let page = null, html = null, reason = '';
-    try {
-        html = await fetchFollow(start, UA_CRAWLER, deadline);
-        page = parsePage(html.text, html.url.toString());
-        trace.push(`halaman ${html.status} ${html.url.pathname.slice(0, 40)} judul=${page.blocked ? 'DIBLOKIR' : (page.title ? 'ada' : 'kosong')}`);
-        if (page.blocked || !page.title) {
-            const second = await fetchFollow(start, UA_BROWSER, deadline).catch(() => null);
-            if (second) {
-                const p2 = parsePage(second.text, second.url.toString());
-                trace.push(`browser ${second.status} judul=${p2.blocked ? 'DIBLOKIR' : (p2.title ? 'ada' : 'kosong')}`);
-                if (!p2.blocked && p2.title) { html = second; page = p2; }
+    // 1. Selesaikan link pendek dan ambil id toko/produk dari rantai pengalihan.
+    let resolved = { url: start, chain: [start.toString()] }, reason = '';
+    try { resolved = await resolveShort(start, deadline, trace); }
+    catch (e) { reason = 'Link pendek tidak dapat dibuka (' + e.message + ').'; trace.push('link pendek gagal: ' + e.message); }
+    let ids = null;
+    for (const u of resolved.chain.slice().reverse()) { ids = ids || extractIds(u); }
+    trace.push(ids ? `id toko=${ids.shop_id} produk=${ids.item_id}` : 'id tidak ditemukan');
+
+    // 2. Periksa halaman produk langsung (alamat kanonik bila id diketahui).
+    const target = ids ? parseShopeeUrl(`https://shopee.co.id/product/${ids.shop_id}/${ids.item_id}`) : resolved.url;
+    let page = null, html = null;
+    if (MAIN_HOST.test(target.hostname)) {
+        try {
+            html = await fetchFollow(target, UA_CRAWLER, deadline);
+            page = parsePage(html.text, html.url.toString());
+            trace.push(`halaman ${html.status} judul=${page.blocked ? 'DIBLOKIR' : (page.title ? 'ada' : 'kosong')}`);
+            if (page.blocked || !page.title) {
+                const second = await fetchFollow(target, UA_BROWSER, deadline).catch(() => null);
+                if (second) {
+                    const p2 = parsePage(second.text, second.url.toString());
+                    trace.push(`browser ${second.status} judul=${p2.blocked ? 'DIBLOKIR' : (p2.title ? 'ada' : 'kosong')}`);
+                    if (!p2.blocked && p2.title) { html = second; page = p2; }
+                }
             }
+            if (page.blocked) reason = 'Shopee memblokir pengambilan otomatis.';
+        } catch (e) {
+            reason = reason || ('Halaman Shopee tidak dapat dibuka (' + e.message + ').');
+            trace.push('halaman gagal: ' + e.message);
         }
-        if (page.blocked) reason = 'Shopee memblokir pengambilan otomatis.';
-    } catch (e) {
-        reason = 'Halaman Shopee tidak dapat dibuka (' + e.message + ').';
-        trace.push('halaman gagal: ' + e.message);
+    } else if (!reason) {
+        reason = 'Link pendek tidak mengarah ke halaman produk Shopee.';
     }
 
-    const finalUrl = html ? html.url.toString() : start.toString();
-    const ids = extractIds(finalUrl) || extractIds(start.toString());
-    trace.push(ids ? `id toko=${ids.shop_id} produk=${ids.item_id}` : 'id tidak ditemukan');
+    const finalUrl = ids ? target.toString() : (html ? html.url.toString() : resolved.url.toString());
     const api = ids ? await fetchApi(ids, deadline, trace) : null;
 
     const out = { ok: true, title: '', image: '', price: null, status: 'unknown', source: 'none', reason: '', url: finalUrl, debug: trace.join(' | ') };
