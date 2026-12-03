@@ -185,7 +185,7 @@ async function fetchFollow(startUrl, ua, deadline) {
     throw new Error('terlalu banyak pengalihan');
 }
 
-async function fetchApi(ids, deadline) {
+async function fetchApi(ids, deadline, trace) {
     const left = deadline - Date.now();
     if (left < 500) return null;
     const endpoints = [
@@ -206,10 +206,11 @@ async function fetchApi(ids, deadline) {
                 },
                 signal: AbortSignal.timeout(Math.min(3000, budget))
             });
+            trace.push('api ' + res.status);
             if (!res.ok) continue;
             const parsed = parseApi(await res.json());
             if (parsed) return parsed;
-        } catch (_) { /* coba berikutnya */ }
+        } catch (e) { trace.push('api gagal: ' + e.message); }
     }
     return null;
 }
@@ -218,28 +219,33 @@ async function inspect(rawUrl) {
     const start = parseShopeeUrl(rawUrl);
     if (!start) return { error: 'Link harus dari Shopee (shopee.co.id, shp.ee, atau shope.ee).', code: 400 };
     const deadline = Date.now() + BUDGET_MS;
+    const trace = [];
 
     let page = null, html = null, reason = '';
     try {
         html = await fetchFollow(start, UA_CRAWLER, deadline);
         page = parsePage(html.text, html.url.toString());
+        trace.push(`halaman ${html.status} ${html.url.pathname.slice(0, 40)} judul=${page.blocked ? 'DIBLOKIR' : (page.title ? 'ada' : 'kosong')}`);
         if (page.blocked || !page.title) {
             const second = await fetchFollow(start, UA_BROWSER, deadline).catch(() => null);
             if (second) {
                 const p2 = parsePage(second.text, second.url.toString());
+                trace.push(`browser ${second.status} judul=${p2.blocked ? 'DIBLOKIR' : (p2.title ? 'ada' : 'kosong')}`);
                 if (!p2.blocked && p2.title) { html = second; page = p2; }
             }
         }
         if (page.blocked) reason = 'Shopee memblokir pengambilan otomatis.';
     } catch (e) {
         reason = 'Halaman Shopee tidak dapat dibuka (' + e.message + ').';
+        trace.push('halaman gagal: ' + e.message);
     }
 
     const finalUrl = html ? html.url.toString() : start.toString();
     const ids = extractIds(finalUrl) || extractIds(start.toString());
-    const api = ids ? await fetchApi(ids, deadline) : null;
+    trace.push(ids ? `id toko=${ids.shop_id} produk=${ids.item_id}` : 'id tidak ditemukan');
+    const api = ids ? await fetchApi(ids, deadline, trace) : null;
 
-    const out = { ok: true, title: '', image: '', price: null, status: 'unknown', source: 'none', reason: '', url: finalUrl };
+    const out = { ok: true, title: '', image: '', price: null, status: 'unknown', source: 'none', reason: '', url: finalUrl, debug: trace.join(' | ') };
     if (page && !page.blocked) {
         out.title = page.title; out.image = page.image; out.price = page.price; out.status = page.status;
         if (page.title) out.source = 'page';
