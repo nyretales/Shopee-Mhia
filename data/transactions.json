@@ -155,5 +155,15 @@
       "photo": "assets/14.jpg",
       "photo_rev": 1796199015743
     }
+  ],
+  "wishlist": [
+    {
+      "id": "5b823a8f-ca31-4bda-b4c5-b63a052b3583",
+      "url": "https://id.shp.ee/2xjgiydc",
+      "title": "ERMY - Pikko Tas Ransel Wanita Crinkle 2 in 1 Backpack Sekolah",
+      "image": "assets/wish-5b823a8f.jpg",
+      "added": "2026-12-03T10:51:27.600Z",
+      "image_rev": 1796295090605
+    }
   ]
 }
