@@ -1312,10 +1312,10 @@
                 if (r.price && !wishDirty.price) $('wishPrice').value = r.price;
                 if (r.status !== 'unknown' && !wishDirty.status) $('wishStatus').value = r.status;
                 if (r.source === 'none') {
-                    setWishFetchStatus((r.reason || 'Data produk tidak terbaca.') + ' Isi nama dan status stok secara manual.', 'err');
+                    setWishFetchStatus((r.reason || 'Data produk tidak terbaca.') + ' Isi nama dan status stok secara manual.' + (r.debug ? ' [' + r.debug + ']' : ''), 'err');
                 } else {
                     const stok = { ready: 'Ready', habis: 'Stok habis', unknown: 'Stok tidak terbaca (atur manual)' }[r.status];
-                    setWishFetchStatus('Terbaca: ' + (r.title || 'produk') + ' • ' + stok + '. Periksa kembali sebelum menyimpan.');
+                    setWishFetchStatus('Terbaca: ' + (r.title || 'produk') + ' • ' + stok + '. Periksa kembali sebelum menyimpan.' + (r.status === 'unknown' && r.debug ? ' [' + r.debug + ']' : ''));
                 }
             } catch (e) {
                 if (seq !== wishFetchSeq) return;
