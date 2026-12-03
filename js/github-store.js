@@ -14,7 +14,7 @@
     'use strict';
 
     const DATA_PATH = 'data/transactions.json';
-    const emptyData = () => ({ version: 1, transactions: [] });
+    const emptyData = () => ({ version: 1, transactions: [], wishlist: [] });
 
     function utf8ToB64(str) {
         const bytes = new TextEncoder().encode(str);
@@ -53,7 +53,7 @@
                 const res = await doFetch(url, { cache: 'no-store' });
                 if (res.ok) {
                     const json = await res.json();
-                    return { version: 1, transactions: Array.isArray(json.transactions) ? json.transactions : [] };
+                    return { version: 1, transactions: Array.isArray(json.transactions) ? json.transactions : [], wishlist: Array.isArray(json.wishlist) ? json.wishlist : [] };
                 }
                 if (res.status === 404) sawNotFound = true;
                 else lastError = new Error('HTTP ' + res.status);
@@ -122,6 +122,7 @@
             let data;
             try { data = JSON.parse(b64ToUtf8(file.content)); } catch (_) { data = emptyData(); }
             if (!Array.isArray(data.transactions)) data.transactions = [];
+            if (!Array.isArray(data.wishlist)) data.wishlist = [];
             return { data, sha: file.sha };
         }
 
