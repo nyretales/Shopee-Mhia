@@ -215,5 +215,31 @@
         return result;
     }
 
-    return { parse, parseRupiah, amountIn };
+    /* ---------- Screenshot halaman produk Shopee (untuk wishlist) ---------- */
+    // Baris tampilan aplikasi (bukan nama produk).
+    const UI_RE = /^(chat|keranjang|beli|tambah|masukkan|pengiriman|ongkir|gratis|voucher|cashback|ulasan|rating|terjual|variasi|warna|ukuran|stok|stock|toko|kunjungi|lihat|bagikan|favorit|diskon|promo|garansi|kembali|pilih|kirim|estimasi|dikirim|cod|bayar|spaylater|shopeepay|checkout|kuantitas|jumlah|deskripsi|spesifikasi|penilaian|produk serupa|produk lainnya|star|mall|dilihat|rp|\d+\s*%)/i;
+    const BADGE_RE = /^(star\s*\+?|shopee\s*mall|mall|favorit\s*\+?|pilihan)\s+/i;
+    function parseProduct(ocr) {
+        const lines = normalizeLines(ocr);
+
+        const isCandidate = l => {
+            const t = cleanLine(l).replace(BADGE_RE, '').trim();
+            if (t.length < 12) return false;
+            if (alphaRatio(t) < 0.6) return false;
+            if (t.split(' ').filter(w => w.length >= 2).length < 3) return false;
+            if (UI_RE.test(t) || /R[pP]\s*\d/.test(t)) return false;
+            return true;
+        };
+        // Nama produk biasanya tepat di bawah harga; jika harga tidak terbaca, ambil kandidat pertama.
+        const priceIdx = lines.slice(0, 14).findIndex(l => /R[pP]\s*\d/.test(l.text));
+        let title = '';
+        const order = priceIdx >= 0 ? [...lines.keys()].filter(i => i > priceIdx).concat([...lines.keys()].filter(i => i <= priceIdx)) : [...lines.keys()];
+        for (const i of order) {
+            if (isCandidate(lines[i])) { title = cleanLine(lines[i]).replace(BADGE_RE, '').trim(); break; }
+        }
+        if (title.length > 120) title = title.slice(0, 120).trim();
+        return { title, recognized: !!title };
+    }
+
+    return { parse, parseProduct, parseRupiah, amountIn };
 });
